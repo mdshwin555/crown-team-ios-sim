@@ -53,6 +53,10 @@ Future<void> main() async {
 /// the app switcher shows a blank card.
 Future<void> _protectScreen({bool on = true}) async {
   if (kIsWeb) return;
+  // Preview copy only: iOS screen protection makes the Simulator window black in
+  // captures, so the streamed preview would show nothing. The real project keeps
+  // this always on; here it is opt-out for the simulator run only.
+  if (const bool.fromEnvironment('DISABLE_SCREEN_PROTECTION')) return;
   try {
     if (on) {
       await ScreenProtector.preventScreenshotOn();

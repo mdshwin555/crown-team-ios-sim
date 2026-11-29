@@ -36,6 +36,14 @@ if (!TOKEN) {
   process.exit(1);
 }
 
+// serve-sim >= 0.1.49 treats any request that arrives through a proxy/tunnel as
+// remote and demands its own bearer token (it rejects x-forwarded-* headers and
+// non-localhost Host values). The workflow starts serve-sim with
+// SERVE_SIM_AUTH_TOKEN=<gate token>, so the gate proves itself to serve-sim on
+// every forwarded request — HTTP, WebSocket upgrade, and the MJPEG relay.
+const SERVE_SIM_TOKEN = (process.env.SERVE_SIM_AUTH_TOKEN || '').trim();
+const SERVE_SIM_AUTH = SERVE_SIM_TOKEN ? { authorization: `Bearer ${SERVE_SIM_TOKEN}` } : {};
+
 // A stray socket error must not take the session down.
 installCrashGuards('gate');
 
@@ -310,6 +318,7 @@ const server = http.createServer((req, res) => {
   delete upstreamHeaders['proxy-connection'];
   delete upstreamHeaders['accept-encoding'];
   upstreamHeaders['accept-encoding'] = 'identity';
+  if (!agent && SERVE_SIM_TOKEN) upstreamHeaders.authorization = `Bearer ${SERVE_SIM_TOKEN}`;
 
   if (res.socket) {
     res.socket.setNoDelay(true);
@@ -411,6 +420,8 @@ server.on('upgrade', (req, socket, head) => {
       connection: 'Upgrade',
       'x-forwarded-proto': 'https',
       'x-forwarded-host': req.headers.host,
+      // serve-sim's own auth for proxied WebSocket upgrades (see SERVE_SIM_AUTH).
+      ...(!isAgent && upstreamPort === TARGET_PORT ? SERVE_SIM_AUTH : {}),
     })
       .map(([k, v]) => (Array.isArray(v) ? v.map((x) => `${k}: ${x}`).join('\r\n') : `${k}: ${v}`))
       .join('\r\n');

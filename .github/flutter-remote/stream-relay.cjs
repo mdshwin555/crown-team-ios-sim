@@ -46,6 +46,16 @@ function relayConfigFromEnv(env = process.env) {
   return { enabled: v.relay, maxDimension: v.maxDimension, fps: v.fps, quality: v.quality };
 }
 
+/**
+ * serve-sim >= 0.1.49 requires its bearer token for requests that look remote.
+ * The relay normally connects over loopback, but the workflow exports the same
+ * token so a stricter serve-sim build still serves frames.
+ */
+function serveSimAuthHeader(env = process.env) {
+  const token = (env.SERVE_SIM_AUTH_TOKEN || '').trim();
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
 /** JPEG quality 0.05..1 -> FFmpeg's mjpeg -q:v (2 best .. 31 worst). 0.6 -> 10. */
 function qscaleFor(quality) {
   return Math.max(2, Math.min(31, Math.round(2 + (1 - quality) * 20)));
@@ -304,7 +314,7 @@ class RelaySource {
       }
       this.waiting.clear();
     };
-    const req = http.get({ host, port, path: this.upstreamPath, headers: { 'Accept-Encoding': 'identity' } }, (up) => {
+    const req = http.get({ host, port, path: this.upstreamPath, headers: { 'Accept-Encoding': 'identity', ...serveSimAuthHeader() } }, (up) => {
       if (up.statusCode !== 200) {
         const chunks = [];
         up.on('data', (c) => chunks.push(c));

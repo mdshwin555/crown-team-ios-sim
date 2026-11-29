@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ComPDFKit>
+    <!-- مفاتيح منصاتك. خَلّي بلاص placeholders مؤقتًا لحد ما تجيب المفاتيح -->
+    <Android>
+        <Key>YOUR_ANDROID_LICENSE_KEY_GOES_HERE</Key>
+    </Android>
+    <iOS>
+        <Key>YOUR_IOS_LICENSE_KEY_GOES_HERE</Key>
+    </iOS>
+</ComPDFKit>

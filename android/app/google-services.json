@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "818418841687",
+    "project_id": "crown-d0aed",
+    "storage_bucket": "crown-d0aed.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:818418841687:android:fa4f7c4f9c61fd5f24cb12",
+        "android_client_info": {
+          "package_name": "com.crownteam.application"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7NKR-L_HAa6NE0b1tuWSjmawq9uKBua0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

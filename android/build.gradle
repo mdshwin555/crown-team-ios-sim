@@ -1,0 +1,40 @@
+
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+// Some plugins (screen_protector 1.5.2+) dropped their kotlinOptions block for
+// AGP 9, so on AGP 8 their Kotlin target falls back to the JDK (21) while Java
+// stays at 17 and the build fails. Pin every plugin's Kotlin target to its own
+// Java target. Read lazily: AGP only finalises compileOptions after evaluation.
+// :app sets its own jvmTarget in app/build.gradle.
+subprojects { sub ->
+    if (sub.name == "app") return
+    // These plugins now assume AGP's built-in Kotlin. The remaining Flutter
+    // plugins still use the legacy Kotlin plugin, so supply it explicitly.
+    if (sub.name in ["permission_handler_android", "screen_protector"]) {
+        sub.plugins.withId("com.android.library") {
+            sub.apply plugin: "org.jetbrains.kotlin.android"
+        }
+    }
+    sub.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions.jvmTarget.set(sub.provider {
+            org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(sub.android.compileOptions.targetCompatibility.toString())
+        })
+    }
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
